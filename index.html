@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ботанический сад МГУ: кто живёт рядом</title>
+<style>
+:root {
+  --paper: #f4f0e6;
+  --card: #fbf8f1;
+  --ink: #1c2418;
+  --muted: #4a554b;
+  --green: #0c6a38;
+  --line: #d9d0c0;
+  --clay: #8d3a1e;
+  --gold: #c69a3d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #e9e2d2; color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+.mapwrap { position: fixed; inset: 0; overflow: hidden; background: #e7e0d2; }
+.mapwrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mtitle { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 10; background: rgba(251,248,241,.96); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 18px; box-shadow: 0 8px 24px rgba(30,24,10,.16); text-align: center; }
+.mtitle h1 { font-size: 22px; font-weight: 700; line-height: 1.15; }
+.mtitle p { margin-top: 6px; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.mleg { position: absolute; left: 12px; bottom: 12px; z-index: 10; background: rgba(251,248,241,.96); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 16px; font-size: 13px; line-height: 1.4; box-shadow: 0 8px 24px rgba(30,24,10,.16); max-width: 280px; }
+.mleg b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+.mleg .lg { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mleg .sw { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.mleg .sw.hi { background: var(--green); }
+.mleg .sw.mid { background: #8a7420; }
+.mleg .sw.lo { background: #b8431f; }
+.mleg .sw.dash { background: rgba(251,248,241,.9); border: 2px dashed var(--green); }
+.minfo { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 12; background: rgba(251,248,241,.98); border: 1.5px solid var(--line); border-radius: 20px; padding: 18px 20px 16px; box-shadow: 0 12px 32px rgba(30,24,10,.22); display: none; }
+.minfo.on { display: block; }
+.minfo .ik { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--green); font-weight: 700; margin-bottom: 4px; }
+.minfo h4 { font-size: 22px; margin: 0 0 4px; line-height: 1.15; }
+.minfo .ikorp { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.irow { display: flex; gap: 10px; }
+.ibox { flex: 1; background: #f0ebe0; border-radius: 12px; padding: 8px 6px; text-align: center; }
+.ibox b { display: block; font-size: 20px; font-weight: 700; color: var(--green); }
+.ibox span { font-size: 11px; color: var(--muted); }
+.ihint { font-size: 13px; color: var(--muted); margin: 10px 0 12px; }
+.iback { width: 100%; background: var(--green); color: #fff; border: 0; border-radius: 12px; padding: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.mk { position: absolute; transform: translate(-50%,-50%); border-radius: 50%; background: var(--green); border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.4); cursor: pointer; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 14px; line-height: 1; z-index: 5; padding: 0; }
+.mk.mid { background: #8a7420; }
+.mk.lo { background: #b8431f; }
+.mk.small { background: rgba(251,248,241,.92); border: 2px dashed var(--green); color: var(--green); }
+.mk.sel { outline: 4px solid var(--gold); outline-offset: 3px; }
+.mcall { position: absolute; transform: translate(-50%,-50%); z-index: 6; background: rgba(251,248,241,.96); border: 1.5px solid rgba(12,106,56,.4); border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.2); pointer-events: none; }
+.mcalls { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.mcalls .hl { stroke: rgba(12,106,56,.25); stroke-width: 2; }
+.mcalls .gl { stroke: var(--green); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.mattr { position: absolute; right: 12px; bottom: 12px; z-index: 9; font-size: 11px; color: #6a7a6c; background: rgba(251,248,241,.7); padding: 4px 8px; border-radius: 8px; }
+@media (min-width: 700px) {
+  .mtitle { left: auto; right: 24px; top: 24px; max-width: 420px; text-align: left; }
+  .mleg { left: 24px; bottom: 24px; }
+  .minfo { left: auto; right: 24px; bottom: 24px; width: 380px; }
+}
+</style>
+</head>
+<body>
+<div class="mapwrap" id="mapwrap">
+  <img src="map.jpg" alt="Карта кампуса МГУ">
+  <div class="mtitle">
+    <h1>Кто живёт рядом с садом</h1>
+    <p>Каждый кружок — факультет на месте своего корпуса. Сад — зелёный массив вверху.</p>
+  </div>
+  <div class="mleg">
+    <b>Как читать карту</b>
+    <div class="lg"><span class="sw hi"></span>Бывали в саду 70%+</div>
+    <div class="lg"><span class="sw mid"></span>Бывали 50–69%</div>
+    <div class="lg"><span class="sw lo"></span>Бывали меньше 50%</div>
+    <div class="lg"><span class="sw dash"></span>Пунктир — мало ответивших</div>
+  </div>
+  <div class="minfo" id="minfo"></div>
+  <span class="mattr">© OpenStreetMap</span>
+</div>
+<script type="application/json" id="facdata">[{"name":"Географический","full":"Географический факультет","n":73,"pct":79,"korpus":"Главное здание, сектор А","walk":827,"fx":0.585,"fy":0.572,"lab":true},{"name":"Биологический","full":"Биологический факультет","n":25,"pct":100,"korpus":"Биолого-почвенный корпус, стр. 12","walk":558,"fx":0.41,"fy":0.52,"lab":true},{"name":"Геологический","full":"Геологический факультет","n":15,"pct":73,"korpus":"Главное здание, сектор А","walk":827,"fx":0.546,"fy":0.6,"lab":true},{"name":"Физический","full":"Физический факультет","n":12,"pct":67,"korpus":"Корпус физфака, стр. 2","walk":1109,"fx":0.5488,"fy":0.728,"lab":true},{"name":"Мехмат","full":"Механико-математический факультет","n":11,"pct":27,"korpus":"Главное здание, сектор А","walk":827,"fx":0.582,"fy":0.612,"lab":true},{"name":"ВМК","full":"Факультет вычислительной математики и кибернетики","n":11,"pct":73,"korpus":"2-й учебный корпус, стр. 52","walk":976,"fx":0.5833,"fy":0.7926,"lab":true},{"name":"Почвоведения","full":"Факультет почвоведения","n":8,"pct":88,"korpus":"Биолого-почвенный корпус, стр. 12","walk":558,"fx":0.436,"fy":0.538,"lab":true},{"name":"Химический","full":"Химический факультет","n":7,"pct":71,"korpus":"Корпус химфака, стр. 3","walk":452,"fx":0.4881,"fy":0.6191,"lab":true},{"name":"Экономический","full":"Экономический факультет","n":6,"pct":83,"korpus":"3-й учебный корпус, стр. 46","walk":1430,"fx":0.6792,"fy":0.915,"lab":true},{"name":"Политологии","full":"Факультет политологии","n":4,"pct":50,"korpus":"Шуваловский корпус, Ломоносовский пр., 27","walk":839,"fx":0.3906,"fy":0.7026,"lab":false},{"name":"Гос. управление","full":"Факультет государственного управления","n":3,"pct":67,"korpus":"Шуваловский корпус, Ломоносовский пр., 27","walk":839,"fx":0.3906,"fy":0.7026,"lab":false},{"name":"Философский","full":"Философский факультет","n":3,"pct":100,"korpus":"Шуваловский корпус, Ломоносовский пр., 27","walk":839,"fx":0.3906,"fy":0.7026,"lab":false},{"name":"Социологический","full":"Социологический факультет","n":2,"pct":100,"korpus":"Здание соцфака, стр. 33","walk":1527,"fx":0.6206,"fy":0.9263,"lab":false},{"name":"Мировая политика","full":"Факультет мировой политики","n":2,"pct":100,"korpus":"1-й учебный корпус, стр. 51","walk":1313,"fx":0.6879,"fy":0.8482,"lab":false},{"name":"ВШ культурной политики","full":"Высшая школа культурной политики","n":1,"pct":100,"korpus":"Шуваловский корпус, Ломоносовский пр., 27","walk":839,"fx":0.3906,"fy":0.7026,"lab":false},{"name":"Филологический","full":"Филологический факультет","n":1,"pct":100,"korpus":"1-й учебный корпус, стр. 51","walk":1313,"fx":0.6879,"fy":0.8482,"lab":false},{"name":"Глобальные процессы","full":"Факультет глобальных процессов","n":1,"pct":0,"korpus":"4-й учебный корпус, стр. 13","walk":1352,"fx":0.6261,"fy":0.8766,"lab":false},{"name":"ВШ соврем. соц. наук","full":"Высшая школа современных социальных наук","n":1,"pct":100,"korpus":"4-й учебный корпус, стр. 13","walk":1352,"fx":0.6261,"fy":0.8766,"lab":false},{"name":"Науки о материалах","full":"Факультет наук о материалах","n":1,"pct":100,"korpus":"Лабораторный корпус Б, стр. 73","walk":578,"fx":0.3852,"fy":0.4934,"lab":false},{"name":"Биоинженерия","full":"Факультет биоинженерии и биоинформатики","n":1,"pct":100,"korpus":"Лабораторный корпус Б, стр. 73","walk":578,"fx":0.3852,"fy":0.4934,"lab":false}]</script>
+<script>
+(function () {
+  var FACS = JSON.parse(document.getElementById("facdata").textContent);
+  var mapwrap = document.getElementById("mapwrap");
+  var minfo = document.getElementById("minfo");
+  var CALL = {
+    "Географический": [0.785, 0.525],
+    "Биологический": [0.195, 0.30],
+    "Геологический": [0.30, 0.60],
+    "Физический": [0.795, 0.745],
+    "Мехмат": [0.86, 0.635],
+    "ВМК": [0.845, 0.845],
+    "Почвоведения": [0.18, 0.48],
+    "Химический": [0.225, 0.67],
+    "Экономический": [0.60, 0.955]
+  };
+  var calls = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  calls.setAttribute("class", "mcalls");
+  calls.setAttribute("viewBox", "0 0 1000 1000");
+  calls.setAttribute("preserveAspectRatio", "none");
+  mapwrap.appendChild(calls);
+  function addLine(x1, y1, x2, y2) {
+    [["hl", x1, y1, x2, y2], ["gl", x1, y1, x2, y2]].forEach(function (a) {
+      var ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      ln.setAttribute("class", a[0]);
+      ln.setAttribute("x1", a[1] * 1000); ln.setAttribute("y1", a[2] * 1000);
+      ln.setAttribute("x2", a[3] * 1000); ln.setAttribute("y2", a[4] * 1000);
+      calls.appendChild(ln);
+    });
+  }
+  function facClass(f) {
+    if (f.pct >= 70) return "";
+    if (f.pct >= 50) return " mid";
+    return " lo";
+  }
+  var SHIFT = { "Мехмат": [0.05, 0.006], "Геологический": [-0.022, 0.012], "Химический": [0.012, 0.014] };
+  var groups = {};
+  FACS.forEach(function (f) {
+    if (!f.lab) {
+      var k = f.fx + "," + f.fy;
+      (groups[k] = groups[k] || []).push(f);
+    }
+  });
+  Object.keys(groups).forEach(function (k) {
+    var g = groups[k];
+    if (g.length > 1) {
+      g.forEach(function (f, j) {
+        var a = (Math.PI * 2 / g.length) * j + 0.6;
+        f._dx = Math.cos(a) * 0.0135;
+        f._dy = Math.sin(a) * 0.020;
+      });
+    }
+  });
+  function showFac(f, btn) {
+    Array.prototype.forEach.call(mapwrap.querySelectorAll(".mk"), function (m) { m.classList.remove("sel"); });
+    if (btn) btn.classList.add("sel");
+    var k = Math.round(f.n * f.pct / 100);
+    var mins = Math.max(1, Math.round(f.walk / 80));
+    minfo.innerHTML =
+      '<div class="ik">Факультет</div><h4>' + f.name + '</h4>' +
+      '<div class="ikorp">' + f.korpus + '</div>' +
+      '<div class="irow">' +
+      '<div class="ibox"><b>' + f.n + '</b><span>' + (f.n === 1 ? "ответил" : "ответили") + '</span></div>' +
+      '<div class="ibox"><b>' + f.pct + '%</b><span>бывали в саду</span></div>' +
+      '<div class="ibox"><b>' + k + '</b><span>были хотя бы раз</span></div>' +
+      '</div>' +
+      '<p class="ihint">≈ ' + f.walk + ' м от сада — около ' + mins + ' мин пешком.</p>' +
+      '<button class="iback" type="button" id="mback">← Ко всем факультетам</button>';
+    minfo.classList.add("on");
+    document.getElementById("mback").addEventListener("click", function () {
+      Array.prototype.forEach.call(mapwrap.querySelectorAll(".mk"), function (m) { m.classList.remove("sel"); });
+      minfo.classList.remove("on");
+    });
+  }
+  FACS.forEach(function (f) {
+    var r = Math.round(16 + 28 * Math.sqrt(f.n / 73));
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "mk" + (f.lab ? facClass(f) : " small");
+    b.style.width = (r * 2) + "px";
+    b.style.height = (r * 2) + "px";
+    var sx = SHIFT[f.name] ? SHIFT[f.name][0] : 0, sy = SHIFT[f.name] ? SHIFT[f.name][1] : 0;
+    b.style.left = ((f.fx + sx + (f._dx || 0)) * 100) + "%";
+    b.style.top = ((f.fy + sy + (f._dy || 0)) * 100) + "%";
+    b.style.fontSize = (r >= 24 ? 16 : 13) + "px";
+    if (f.lab) b.textContent = f.n;
+    b.addEventListener("click", function (e) { e.stopPropagation(); showFac(f, b); });
+    mapwrap.appendChild(b);
+    if (f.lab && CALL[f.name]) {
+      var c = CALL[f.name];
+      addLine(f.fx + (sx || 0), f.fy + (sy || 0), c[0], c[1]);
+      var l = document.createElement("span");
+      l.className = "mcall";
+      l.textContent = f.name + ", " + f.n;
+      l.style.left = (c[0] * 100) + "%";
+      l.style.top = (c[1] * 100) + "%";
+      mapwrap.appendChild(l);
+    }
+  });
+  mapwrap.addEventListener("click", function (e) {
+    if (e.target === mapwrap || e.target.tagName === "IMG") {
+      Array.prototype.forEach.call(mapwrap.querySelectorAll(".mk"), function (m) { m.classList.remove("sel"); });
+      minfo.classList.remove("on");
+    }
+  });
+})();
+</script>
+</body>
+</html>
